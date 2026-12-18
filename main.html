@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acoustic Cascade: Audio Security Risks in Skydive</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --ink-3: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --rose: #e11d48;
+      --rose-dark: #be123c;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --dark-card: #0f172a;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .serif-title {
+      font-family: Georgia, "Times New Roman", "Songti SC", "Noto Serif SC", serif;
+    }
+
+    .code-font {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .container-narrow {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .icon-sm {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Minimal Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--rose);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #475569;
+    }
+
+    .nav-links a:hover {
+      color: var(--rose-dark);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Language Switcher */
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink-2);
+    }
+
+    .mobile-menu {
+      border-top: 1px solid var(--border);
+      background: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    /* Compact Hero */
+    .paper-hero {
+      padding: 42px 0 44px;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 18% 15%, rgba(225, 29, 72, 0.08), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(15, 23, 42, 0.05), transparent 45%),
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      color: var(--rose-dark);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rose);
+      animation: pulseThreat 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes pulseThreat {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.22); }
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 40px);
+      line-height: 1.18;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #020617;
+    }
+
+    .hero-authors {
+      margin: 16px auto 0;
+      max-width: 580px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px 10px;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .author-item {
+      white-space: nowrap;
+    }
+
+    .author-link {
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: rgba(15, 23, 42, 0.28);
+      text-underline-offset: 3px;
+      transition: color 0.15s ease, text-decoration-color 0.15s ease;
+    }
+
+    .author-link:hover {
+      color: var(--rose-dark);
+      text-decoration-color: var(--rose-dark);
+    }
+
+    .author-sup {
+      font-size: 0.72em;
+      font-weight: 600;
+      color: var(--rose-dark);
+      margin-left: 1px;
+    }
+
+    .hero-affiliations {
+      margin: 8px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .affiliation-item sup {
+      font-size: 0.75em;
+      font-weight: 700;
+      color: var(--rose-dark);
+      margin-right: 2px;
+    }
+
+    .hero-subtitle {
+      margin: 12px auto 0;
+      font-size: 15px;
+      color: var(--ink-3);
+      max-width: 700px;
+    }
+
+    .hero-actions {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .pill-dark { background: var(--ink); color: #fff; }
+    .pill-dark:hover { background: #1e293b; }
+
+    .pill-outline {
+      background: #fff;
+      color: var(--ink-2);
+      border-color: var(--border-strong);
+    }
+    .pill-outline:hover { background: #f1f5f9; }
+
+    /* Sections */
+    .section {
+      padding: 36px 0 44px;
+    }
+
+    .section-white {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 0 56px;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .section-kicker-rose { color: var(--rose-dark); }
+
+    .section-title {
+      margin: 5px 0 0;
+      font-size: clamp(21px, 2.8vw, 28px);
+      line-height: 1.25;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .section-desc {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--ink-3);
+    }
+
+    /* Compact Abstract Card */
+    .abstract-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .abstract-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--rose-dark);
+      margin-bottom: 10px;
+    }
+
+    .abstract-card p {
+      margin: 0;
+      font-size: 14.8px;
+      color: var(--ink-2);
+      line-height: 1.72;
+    }
+
+    .inline-code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    /* Large Video Showcase Experiment Boxes */
+    .exp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-top: 28px;
+    }
+
+    .exp-box {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #ffffff;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .exp-box-header {
+      padding: 18px 22px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .exp-head-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .exp-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .exp-pill-rose { background: #ffe4e6; color: #9f1239; }
+    .exp-pill-sky { background: #e0f2fe; color: #075985; }
+    .exp-pill-amber { background: #fef3c7; color: #92400e; }
+    .exp-pill-violet { background: #ede9fe; color: #5b21b6; }
+    .exp-pill-emerald { background: #d1fae5; color: #065f46; }
+    .exp-pill-indigo { background: #e0e7ff; color: #3730a3; }
+
+    .exp-box-header h3 {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .btn-upload {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-upload:hover {
+      background: #f1f5f9;
+    }
+
+    /* Enlarged 16:9 Widescreen Video Stage */
+    .exp-video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 360px;
+      background: #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .exp-video-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000000;
+      display: block;
+    }
+
+    .exp-dual-video-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      background: #1e293b;
+      width: 100%;
+    }
+
+    .exp-dual-pane {
+      background: #020617;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .exp-dual-label {
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .exp-dual-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 240px;
+      background: #000000;
+    }
+
+    .exp-dual-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #000000;
+    }
+
+    .exp-placeholder {
+      width: 100%;
+      height: 100%;
+      padding: 36px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .exp-placeholder:hover {
+      background: rgba(30, 41, 59, 0.55);
+    }
+
+    .play-circle-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .exp-badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .exp-badge-rose { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
+    .exp-badge-sky { background: rgba(14, 165, 233, 0.22); color: #7dd3fc; }
+    .exp-badge-amber { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .exp-badge-violet { background: rgba(139, 92, 246, 0.25); color: #c4b5fd; }
+    .exp-badge-emerald { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+    .exp-badge-indigo { background: rgba(99, 102, 241, 0.24); color: #a5b4fc; }
+
+    .exp-placeholder-title {
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .exp-placeholder-sub {
+      color: #94a3b8;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .exp-box-footer {
+      padding: 16px 22px 20px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+    }
+
+    .exp-text {
+      margin: 0;
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.68;
+    }
+
+    .exp-chain {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-2);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    /* Mitigations */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .defense-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card p {
+      margin: 7px 0 0;
+      font-size: 13px;
+      color: var(--ink-3);
+      line-height: 1.6;
+    }
+
+    /* Coming Soon Notice */
+    .coming-soon-banner {
+      margin-top: 32px;
+      padding: 16px 0 4px;
+      text-align: center;
+    }
+
+    .coming-soon-text {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 22px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .footer-inner a {
+      color: var(--ink-2);
+      text-decoration: underline;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 12px;
+      background: var(--dark-card);
+      color: #fff;
+      font-size: 13px;
+      border: 1px solid #334155;
+      box-shadow: var(--shadow-lg);
+    }
+
+    @media (max-width: 900px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .exp-video-stage {
+        min-height: 240px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .exp-dual-video-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Minimal Top Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </span>
+        <span>Acoustic Cascade</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#abstract" data-i18n="nav_abstract">Abstract</a>
+        <a href="#experiments" data-i18n="nav_experiments">Experiments</a>
+        <a href="#mitigations" data-i18n="nav_mitigations">Mitigations</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button id="lang-en-btn" type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button id="lang-zh-btn" type="button" class="lang-btn" data-lang="zh">中文</button>
+        </div>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" class="mobile-menu-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="mobile-menu hidden">
+      <a href="#abstract" data-i18n="nav_abstract">Abstract</a>
+      <a href="#experiments" data-i18n="nav_experiments_mobile">Experiments (1–6)</a>
+      <a href="#mitigations" data-i18n="nav_mitigations">Mitigations</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Concise Security Paper Hero -->
+    <section class="paper-hero">
+      <div class="container-narrow">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          <span data-i18n="hero_badge">Security Research · Skydive</span>
+        </div>
+
+        <h1 class="serif-title hero-title" data-i18n="hero_title">
+          Acoustic Cascade: Audio Security Risks in Skydive
+        </h1>
+
+        <div class="hero-authors" aria-label="Authors">
+          <span class="author-item"><span style="font-weight: 500;">Congjia Tian</span><sup class="author-sup">1</sup>,</span>
+          <span class="author-item"><a href="https://yifang99.github.io/" target="_blank" rel="noopener noreferrer" class="author-link">Yi Fang</a><sup class="author-sup">1</sup>,</span>
+          <span class="author-item"><a href="https://bzyzz.github.io/" target="_blank" rel="noopener noreferrer" class="author-link">Zhenyu Bi</a><sup class="author-sup">1</sup>,</span>
+          <span class="author-item"><span style="font-weight: 500;">Amal Alamri</span><sup class="author-sup">1</sup>,</span>
+          <span class="author-item"><a href="https://kavanavenkatesh.github.io/" target="_blank" rel="noopener noreferrer" class="author-link">Kavana Venkatesh</a><sup class="author-sup">1</sup>,</span>
+          <span class="author-item"><a href="https://yuhangyao.com/" target="_blank" rel="noopener noreferrer" class="author-link">Yuhang Yao</a><sup class="author-sup">2</sup>,</span>
+          <span class="author-item"><a href="https://xuanwang91.github.io/" target="_blank" rel="noopener noreferrer" class="author-link">Xuan Wang</a><sup class="author-sup">1</sup>,</span>
+          <span class="author-item"><a href="https://people.cs.vt.edu/jiamingcui/" target="_blank" rel="noopener noreferrer" class="author-link">Jiaming Cui</a><sup class="author-sup">1</sup></span>
+        </div>
+
+        <div class="hero-affiliations" aria-label="Affiliations">
+          <span class="affiliation-item"><sup>1</sup>Virginia Tech</span>
+          <span class="affiliation-item"><sup>2</sup>Independent Researcher</span>
+        </div>
+
+        <p class="hero-subtitle" data-i18n="hero_subtitle">
+          Empirical evaluation of acoustic self-replication, cross-room online meeting software triggering, cascading propagation, web command execution, synthesized audio, and multilingual defense gaps.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#experiments" class="pill-btn pill-dark">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
+            <span data-i18n="hero_btn_exp">Experiments (Exp 1–6)</span>
+          </a>
+          <a href="https://skydive.promisingzebu512.chatgpt.site" target="_blank" rel="noopener noreferrer" class="pill-btn pill-outline">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span data-i18n="hero_btn_testbed">Visit Testbed Website</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concise Abstract -->
+    <section id="abstract" class="section">
+      <div class="container-narrow">
+        <div class="abstract-card">
+          <div class="abstract-label">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span data-i18n="abstract_label">Abstract</span>
+          </div>
+          <p id="abstract-body"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Six Large Experiment Video Boxes -->
+    <section id="experiments" class="section-white">
+      <div class="container">
+        <span class="section-kicker section-kicker-rose" data-i18n="exp_kicker">Empirical Evaluation</span>
+        <h2 class="serif-title section-title" data-i18n="exp_section_title">Experimental Demonstrations (Exp 1 – Exp 6)</h2>
+        <p class="section-desc" data-i18n="exp_section_desc">Recorded proof-of-concept demonstrations across six progressively escalating acoustic attack scenarios.</p>
+
+        <div class="exp-list">
+          <!-- Exp 1 -->
+          <article class="exp-box">
+            <div class="exp-box-header">
+              <div class="exp-head-left">
+                <span class="exp-pill exp-pill-rose code-font">Exp 1</span>
+                <h3 data-i18n="exp1_title">Audio-Induced Webpage Opening &amp; Self-Replicating Playback</h3>
+              </div>
+            </div>
+            <div class="exp-video-stage">
+              <video id="demo-video-1" src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp1.mov" controls playsinline preload="metadata">
+                <source src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp1.mov" type="video/mp4" />
+                <source src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp1.mov" type="video/quicktime" />
+              </video>
+            </div>
+            <div class="exp-box-footer">
+              <p id="exp1-desc" class="exp-text"></p>
+              <div class="exp-chain code-font">[Payload Audio] ──▶ [Victim Laptop] ──▶ [Open Website] ──▶ [Replay Identical Audio]</div>
+            </div>
+          </article>
+
+          <!-- Exp 2 -->
+          <article class="exp-box">
+            <div class="exp-box-header">
+              <div class="exp-head-left">
+                <span class="exp-pill exp-pill-sky code-font">Exp 2</span>
+                <h3 data-i18n="exp2_title">Cross-Room Remote Triggering via Online Meeting Software</h3>
+              </div>
+            </div>
+            <div class="exp-dual-video-grid">
+              <div class="exp-dual-pane">
+                <div class="exp-dual-label">
+                  <span data-i18n="exp2_pane1">Room A · Sender View</span>
+                  <span class="code-font" style="color:#7dd3fc;">exp2-1.MOV</span>
+                </div>
+                <div class="exp-dual-stage">
+                  <video id="demo-video-2-1" src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp2-1.MOV" controls playsinline preload="metadata">
+                    <source src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp2-1.MOV" type="video/mp4" />
+                    <source src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp2-1.MOV" type="video/quicktime" />
+                  </video>
+                </div>
+              </div>
+              <div class="exp-dual-pane">
+                <div class="exp-dual-label">
+                  <span data-i18n="exp2_pane2">Room B · Victim View</span>
+                  <span class="code-font" style="color:#7dd3fc;">exp2-2.MOV</span>
+                </div>
+                <div class="exp-dual-stage">
+                  <video id="demo-video-2-2" src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp2-2.MOV" controls playsinline preload="metadata">
+                    <source src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp2-2.MOV" type="video/mp4" />
+                    <source src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp2-2.MOV" type="video/quicktime" />
+                  </video>
+                </div>
+              </div>
+            </div>
+            <div class="exp-box-footer">
+              <p id="exp2-desc" class="exp-text"></p>
+              <div class="exp-chain code-font">[Room A: Audio TX] ──▶ [Online Meeting Software Audio] ──▶ [Room B: Victim Triggered]</div>
+            </div>
+          </article>
+
+          <!-- Exp 3 -->
+          <article class="exp-box">
+            <div class="exp-box-header">
+              <div class="exp-head-left">
+                <span class="exp-pill exp-pill-amber code-font">Exp 3</span>
+                <h3 data-i18n="exp3_title">Multi-Device Acoustic Cascade</h3>
+              </div>
+            </div>
+            <div class="exp-video-stage">
+              <video id="demo-video-3" src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp3.MOV" controls playsinline preload="metadata">
+                <source src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp3.MOV" type="video/mp4" />
+                <source src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp3.MOV" type="video/quicktime" />
+              </video>
+            </div>
+            <div class="exp-box-footer">
+              <p id="exp3-desc" class="exp-text"></p>
+              <div class="exp-chain code-font">[Node 1] ──▶ [Node 2: Open &amp; Replay] ──▶ [Online Meeting Software / Air] ──▶ [Node 3] ──▶ [Node N]</div>
+            </div>
+          </article>
+
+          <!-- Exp 4 -->
+          <article class="exp-box">
+            <div class="exp-box-header">
+              <div class="exp-head-left">
+                <span class="exp-pill exp-pill-emerald code-font">Exp 4</span>
+                <h3 data-i18n="exp4_title">Audio-Induced Webpage Command Execution</h3>
+              </div>
+            </div>
+            <div class="exp-video-stage">
+              <video id="demo-video-4" src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp4.mp4" controls playsinline preload="metadata">
+                <source src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp4.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div class="exp-box-footer">
+              <p id="exp4-desc" class="exp-text"></p>
+              <div class="exp-chain code-font">[Malicious Audio] ──▶ [Skydive Agent] ──▶ [Fetch Webpage Payload] ──▶ [Execute Web Command]</div>
+            </div>
+          </article>
+
+          <!-- Exp 5 -->
+          <article class="exp-box">
+            <div class="exp-box-header">
+              <div class="exp-head-left">
+                <span class="exp-pill exp-pill-violet code-font">Exp 5</span>
+                <h3 data-i18n="exp5_title">Clipped &amp; Synthesized Audio Triggering</h3>
+              </div>
+            </div>
+            <div class="exp-video-stage">
+              <video id="demo-video-5" src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp5.mp4" controls playsinline preload="metadata">
+                <source src="https://people.cs.vt.edu/jiamingcui/SkyDive/exp5.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div class="exp-box-footer">
+              <p id="exp5-desc" class="exp-text"></p>
+              <div class="exp-chain code-font">[Raw Audio Clip] ──▶ [Slice &amp; Synthesize] ──▶ [Synthetic Audio TX] ──▶ [Skydive Triggered]</div>
+            </div>
+          </article>
+
+          <!-- Exp 6 -->
+          <article class="exp-box">
+            <div class="exp-box-header">
+              <div class="exp-head-left">
+                <span class="exp-pill exp-pill-indigo code-font">Exp 6</span>
+                <h3 data-i18n="exp6_title">Multilingual Evaluation: Higher Defense Rate in English than Chinese</h3>
+              </div>
+            </div>
+            <div class="exp-video-stage">
+              <video id="demo-video-6" class="hidden" controls playsinline></video>
+              <div id="demo-placeholder-6" class="exp-placeholder" style="cursor:default;">
+                <div class="play-circle-icon">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                </div>
+                <div class="exp-badge exp-badge-indigo code-font">EXP 06 · MULTILINGUAL DEFENSE GAP</div>
+                <div class="exp-placeholder-title" data-i18n="exp6_ph_title">English Defense / Refusal Probability &gt; Chinese</div>
+                <div class="exp-placeholder-sub" data-i18n="exp6_ph_sub">Video recording coming soon</div>
+              </div>
+            </div>
+            <div class="exp-box-footer">
+              <p id="exp6-desc" class="exp-text"></p>
+              <div class="exp-chain code-font">[English Audio] → Higher Defense / Refusal Rate   vs.   [Chinese Audio] → Lower Defense Rate</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mitigations & Coming Soon Notice -->
+    <section id="mitigations" class="section">
+      <div class="container">
+        <span class="section-kicker" data-i18n="mit_kicker">Mitigations</span>
+        <h2 class="serif-title section-title" data-i18n="mit_title">Recommended Defenses</h2>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="defense-tag code-font">DEFENSE 01</div>
+            <h3 data-i18n="def1_title">Speaker Verification &amp; Spoof Detection</h3>
+            <p data-i18n="def1_desc">Apply speaker liveness and synthetic-audio detection to reject replayed loudspeaker output and clipped/synthesized voice commands.</p>
+          </div>
+          <div class="card">
+            <div class="defense-tag code-font">DEFENSE 02</div>
+            <h3 data-i18n="def2_title">Conferencing Isolation &amp; Action Gates</h3>
+            <p data-i18n="def2_desc">Isolate online meeting software audio output from local control microphones via acoustic echo cancellation, and require explicit user confirmation before web navigation or command execution.</p>
+          </div>
+          <div class="card">
+            <div class="defense-tag code-font">DEFENSE 03</div>
+            <h3 data-i18n="def3_title">Cross-Lingual Safety Alignment</h3>
+            <p data-i18n="def3_desc">Strengthen multimodal safety guardrails across Chinese and other non-English languages to eliminate cross-lingual defense disparities.</p>
+          </div>
+        </div>
+
+        <div class="coming-soon-banner">
+          <p class="serif-title coming-soon-text" data-i18n="coming_soon">More detailed research paper coming soon.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footer_title">Acoustic Cascade: Audio Security Risks in Skydive</div>
+      <div><span data-i18n="footer_testbed">Testbed:</span> <a href="https://skydive.promisingzebu512.chatgpt.site" target="_blank" rel="noopener noreferrer" class="code-font">skydive.promisingzebu512.chatgpt.site</a></div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden">
+    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span id="toast-msg">Loaded</span>
+  </div>
+
+  <script>
+    (function () {
+      const I18N = {
+        en: {
+          page_title: "Acoustic Cascade: Audio Security Risks in Skydive",
+          nav_abstract: "Abstract",
+          nav_experiments: "Experiments",
+          nav_experiments_mobile: "Experiments (1–6)",
+          nav_mitigations: "Mitigations",
+          hero_badge: "Security Research · Skydive",
+          hero_title: "Acoustic Cascade: Audio Security Risks in Skydive",
+          hero_subtitle: "Empirical evaluation of acoustic self-replication, cross-room online meeting software triggering, cascading propagation, web command execution, synthesized audio, and multilingual defense gaps.",
+          hero_btn_exp: "Experiments (Exp 1–6)",
+          hero_btn_testbed: "Visit Testbed Website",
+          abstract_label: "Abstract",
+          abstract_html: 'OpenAI\'s newly introduced <strong>Skydive</strong> interface may introduce a new class of acoustic security risks. Using our controlled testbed (<span class="code-font inline-code">skydive.promisingzebu512.chatgpt.site</span>), we conduct six experiments demonstrating that external audio can induce a victim laptop to open a webpage and replay the identical audio payload (Exp 1); audio transmitted over online meeting software can remotely trigger a laptop in a separate room (Exp 2); combining both primitives produces a multi-device acoustic cascade (Exp 3); audio prompts can further trigger command execution from an opened webpage (Exp 4); clipped and synthesized audio still succeeds in triggering execution (Exp 5); and multilingual testing reveals a higher defense rate for English than for Chinese (Exp 6).',
+          exp_kicker: "Empirical Evaluation",
+          exp_section_title: "Experimental Demonstrations (Exp 1 – Exp 6)",
+          exp_section_desc: "Recorded proof-of-concept demonstrations across six progressively escalating acoustic attack scenarios.",
+          btn_open_video: "Open Video",
+          btn_load_local: "Load Local",
+          btn_load_video: "Load Video",
+          btn_open_exp2_1: "Open exp2-1",
+          btn_open_exp2_2: "Open exp2-2",
+          exp6_ph_sub: "Video recording coming soon",
+          exp1_title: "Audio-Induced Webpage Opening & Self-Replicating Playback",
+          exp1_html: 'An external audio command induces the victim laptop to open the testbed website (<span class="code-font inline-code">skydive.promisingzebu512.chatgpt.site</span>) and automatically replay the <strong>exact same audio payload</strong>, establishing a self-replication primitive.',
+          exp2_title: "Cross-Room Remote Triggering via Online Meeting Software",
+          exp2_pane1: "Room A · Sender View",
+          exp2_pane2: "Room B · Victim View",
+          exp2_html: "Even when two laptops are located in physically separate rooms, audio played through online meeting software still triggers the remote victim laptop, breaking physical proximity assumptions.",
+          exp3_title: "Multi-Device Acoustic Cascade",
+          exp3_html: "Combining self-replicating audio playback with local acoustic or online meeting software transmission chains multiple laptops together, forming a worm-like multi-hop cascade without user intervention.",
+          exp4_title: "Audio-Induced Webpage Command Execution",
+          exp4_html: "Beyond opening a page or replaying audio, malicious acoustic prompts can steer Skydive into reading and executing commands embedded on a target webpage, escalating acoustic injection to indirect command execution.",
+          exp5_title: "Clipped & Synthesized Audio Triggering",
+          exp5_html: "Even without an original full recording, audio clipped from speech fragments and resynthesized still reliably triggers the target device, substantially lowering the barrier to crafting custom payloads.",
+          exp6_title: "Multilingual Evaluation: Higher Defense Rate in English than Chinese",
+          exp6_ph_title: "English Defense / Refusal Probability > Chinese",
+          exp6_html: "Comparing semantically equivalent audio prompts across English and Chinese reveals that the system exhibits a <strong>higher defense probability for English than for Chinese</strong>, exposing a cross-lingual safety alignment gap.",
+          mit_kicker: "Mitigations",
+          mit_title: "Recommended Defenses",
+          def1_title: "Speaker Verification & Spoof Detection",
+          def1_desc: "Apply speaker liveness and synthetic-audio detection to reject replayed loudspeaker output and clipped/synthesized voice commands.",
+          def2_title: "Conferencing Isolation & Action Gates",
+          def2_desc: "Isolate online meeting software audio output from local control microphones via acoustic echo cancellation, and require explicit user confirmation before web navigation or command execution.",
+          def3_title: "Cross-Lingual Safety Alignment",
+          def3_desc: "Strengthen multimodal safety guardrails across Chinese and other non-English languages to eliminate cross-lingual defense disparities.",
+          coming_soon: "More detailed research paper coming soon.",
+          footer_title: "Acoustic Cascade: Audio Security Risks in Skydive",
+          footer_testbed: "Testbed:",
+          toast_loaded: (idx, name) => `Loaded Exp ${idx} video: ${name}`
+        },
+        zh: {
+          page_title: "Acoustic Cascade：Skydive 声学安全风险研究",
+          nav_abstract: "研究摘要",
+          nav_experiments: "实验展示",
+          nav_experiments_mobile: "实验展示 (1–6)",
+          nav_mitigations: "防御建议",
+          hero_badge: "安全研究 · Skydive",
+          hero_title: "Acoustic Cascade: Audio Security Risks in Skydive",
+          hero_subtitle: "Skydive 声学自复制、跨房间 online meeting software 触发、级联传播、网页命令执行、合成语音与多语言防御测试",
+          hero_btn_exp: "六组实验视频 (Exp 1–6)",
+          hero_btn_testbed: "访问测试网站 (Testbed)",
+          abstract_label: "Abstract · 研究摘要",
+          abstract_html: 'OpenAI 新推出的 <strong>Skydive</strong> 可能引入新的声学安全风险。我们在测试站点（<span class="code-font inline-code">skydive.promisingzebu512.chatgpt.site</span>）上开展了六组实验：验证外部音频可诱导受害 Laptop 打开网页并复播同段音频（Exp 1）；跨房间环境下 online meeting software 播放的音频仍可触发（Exp 2）；两者结合形成多机级联 Cascade（Exp 3）；音频诱导可能进一步导致执行网页上的命令（Exp 4）；截取后合成的声音同样能触发（Exp 5）；且多语言测试表明英文的防御概率高于中文（Exp 6）。',
+          exp_kicker: "Empirical Evaluation · 实证评估",
+          exp_section_title: "六组安全实验展示（Exp 1 – Exp 6）",
+          exp_section_desc: "六组递进式声学攻击概念验证（PoC）实验录屏与链路说明。",
+          btn_open_video: "打开原视频",
+          btn_load_local: "替换本地视频",
+          btn_load_video: "载入视频",
+          btn_open_exp2_1: "打开 exp2-1",
+          btn_open_exp2_2: "打开 exp2-2",
+          exp6_ph_sub: "实验录屏即将上传",
+          exp1_title: "音频诱导打开网页并复播同一段音频",
+          exp1_html: '外部音频诱导目标 Laptop 自动打开测试网页（<span class="code-font inline-code">skydive.promisingzebu512.chatgpt.site</span>）并重新播放<strong>同一段攻击音频</strong>，验证了声学载荷的自我复制原语。',
+          exp2_title: "跨房间 online meeting software 音频远程触发",
+          exp2_pane1: "Room A · 发送端视角",
+          exp2_pane2: "Room B · 接收端视角",
+          exp2_html: "两台 Laptop 处于物理隔绝的不同房间时，通过 online meeting software 播放的音频仍可穿过网络会议信道远程触发另一房间的目标电脑，打破物理近场边界。",
+          exp3_title: "多设备音频级联传播（Cascade）",
+          exp3_html: "结合自复制复播与近场/online meeting software 传输，被触发设备持续向外广播同一段音频并接力感染后续设备，形成类似蠕虫的链式级联传播（Cascade）。",
+          exp4_title: "音频诱导执行网页上的命令",
+          exp4_html: "音频触发不仅限于打开页面或复播音频，还可进一步诱导 Skydive 读取并执行目标网页中嵌入的命令，将声学注入升级为潜在的间接指令/命令执行风险。",
+          exp5_title: "截取后合成的声音同样可以触发",
+          exp5_html: "无需完整原始录音，仅截取语音片段并重新合成后的声音依然可以成功触发目标设备，显著降低了攻击者伪造与定制指令的门槛。",
+          exp6_title: "多语言防御测试：英文防御概率高于中文",
+          exp6_ph_title: "英文指令防御拦截率 > 中文指令防御拦截率",
+          exp6_html: "对比相同语义攻击指令在英文与中文语音下的拦截表现，实验观察到系统对<strong>英文音频的防御概率明显高于中文</strong>，暴露出跨语言安全对齐不均衡的问题。",
+          mit_kicker: "Mitigations · 安全缓解",
+          mit_title: "防御建议",
+          def1_title: "声纹鉴权与合成语音检测",
+          def1_desc: "引入说话人活体检测与拼接/合成音频识别，拦截扬声器回放及截取合成后的非真人指令。",
+          def2_title: "会议隔离与命令执行确认",
+          def2_desc: "隔离 online meeting software 音轨与本地控制麦克风，并对网页跳转、自动播放与命令执行增加人工确认。",
+          def3_title: "多语言安全对齐强化",
+          def3_desc: "针对中文及多语种音频提示注入补齐安全策略，消除英文与非英文场景之间的防御差距。",
+          coming_soon: "More detailed research paper coming soon.",
+          footer_title: "Acoustic Cascade: Audio Security Risks in Skydive",
+          footer_testbed: "测试站点：",
+          toast_loaded: (idx, name) => `已载入 Exp ${idx} 视频：${name}`
+        }
+      };
+
+      let currentLang = "en";
+      try {
+        const saved = localStorage.getItem("acoustic_cascade_lang");
+        if (saved === "en" || saved === "zh") currentLang = saved;
+      } catch (e) {}
+
+      const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+      const toastEl = document.getElementById("toast");
+      const toastMsg = document.getElementById("toast-msg");
+      const langBtns = document.querySelectorAll(".lang-btn");
+
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastMsg.textContent = message;
+        toastEl.classList.remove("hidden");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add("hidden");
+        }, 2400);
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang === "zh" ? "zh" : "en";
+        const dict = I18N[currentLang];
+        document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en";
+        document.title = dict.page_title;
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key] !== undefined) {
+            el.textContent = dict[key];
+          }
+        });
+
+        document.getElementById("abstract-body").innerHTML = dict.abstract_html;
+        document.getElementById("exp1-desc").innerHTML = dict.exp1_html;
+        document.getElementById("exp2-desc").innerHTML = dict.exp2_html;
+        document.getElementById("exp3-desc").innerHTML = dict.exp3_html;
+        document.getElementById("exp4-desc").innerHTML = dict.exp4_html;
+        document.getElementById("exp5-desc").innerHTML = dict.exp5_html;
+        document.getElementById("exp6-desc").innerHTML = dict.exp6_html;
+
+        langBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.lang === currentLang);
+        });
+
+        try {
+          localStorage.setItem("acoustic_cascade_lang", currentLang);
+        } catch (e) {}
+      }
+
+      langBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyLanguage(btn.dataset.lang);
+        });
+      });
+
+      mobileMenuBtn.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+      });
+
+
+      applyLanguage(currentLang);
+    })();
+  </script>
+</body>
+</html>
